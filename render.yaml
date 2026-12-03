@@ -1,0 +1,17 @@
+# Render Blueprint: Render reads this file to set up the web service automatically.
+services:
+  - type: web
+    name: devminds-psi-tool
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Keep a single worker: runs are tracked in memory by one process.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: PSI_API_KEY      # Render asks you for this value when creating the service
+        sync: false
+      - key: APP_PASSWORD     # the password you and the MD type to open the tool
+        sync: false

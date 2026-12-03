@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PageSpeed Bulk Tester</title>
+<style>
+  :root {
+    --ink: #111827; --muted: #6b7280; --line: #e5e7eb; --bg: #f5f7fb; --card: #fff;
+    --brand: #1a73e8; --brand-dark: #1558b0; --dark: #0f172a;
+    --good: #067647; --good-bg: #d1fadf; --avg: #b54708; --avg-bg: #fef0c7; --poor: #b42318; --poor-bg: #fee4e2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--dark); color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 14px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .sub { color: #94a3b8; font-size: 13px; }
+  header .spacer { flex: 1; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-bottom: 20px; }
+  .card h2 { margin: 0 0 4px; font-size: 17px; }
+  .card p.hint { margin: 0 0 16px; color: var(--muted); }
+  .step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 13px; margin-right: 8px; }
+  button, .btn { font: inherit; border: 0; border-radius: 9px; padding: 9px 16px; cursor: pointer; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  button:hover, .btn:hover { background: var(--brand-dark); }
+  button:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn.ghost, button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.ghost:hover, button.ghost:hover { background: #f3f4f6; }
+  button.danger { background: #fff; color: var(--poor); border: 1px solid #fecdca; }
+  button.danger:hover { background: var(--poor-bg); }
+  header button.ghost { background: transparent; color: #e2e8f0; border-color: #334155; }
+  header button.ghost:hover { background: #1e293b; }
+  input[type=text], input[type=password], input[type=number], textarea {
+    font: inherit; width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 9px; background: #fff; color: var(--ink);
+  }
+  textarea { font-family: Consolas, monospace; font-size: 13px; min-height: 160px; resize: vertical; }
+  label.field { display: block; font-weight: 600; margin: 14px 0 6px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 220px; }
+  .drop { border: 2px dashed #c7d2fe; border-radius: 12px; padding: 30px; text-align: center; background: #f8faff; cursor: pointer; transition: .15s; }
+  .drop.over { background: #eef2ff; border-color: var(--brand); }
+  .drop b { color: var(--brand); }
+  .or { text-align: center; color: var(--muted); margin: 14px 0; font-size: 12px; letter-spacing: .1em; }
+  .notice { padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .notice.warn { background: var(--avg-bg); color: #7a2e0e; }
+  .notice.err { background: var(--poor-bg); color: #7a271a; }
+  .notice.ok { background: var(--good-bg); color: #054f31; }
+  .check { display: inline-flex; gap: 8px; align-items: center; padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; user-select: none; }
+  .check input { width: 16px; height: 16px; }
+  .muted { color: var(--muted); }
+  .progress { height: 12px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, #1a73e8, #34a853); width: 0; transition: width .4s; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 16px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  th { background: #f8fafc; font-size: 12px; color: #374151; }
+  th.grp-mobile { background: #e0e7ff; } th.grp-desktop { background: #dcfce7; }
+  td.url { text-align: left; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+  td.url a { color: var(--ink); text-decoration: none; } td.url a:hover { color: var(--brand); }
+  .err-text { color: var(--poor); font-size: 12px; white-space: normal; display: block; }
+  .chip { display: inline-block; min-width: 36px; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+  .chip.good { background: var(--good-bg); color: var(--good); } .chip.average { background: var(--avg-bg); color: var(--avg); }
+  .chip.poor { background: var(--poor-bg); color: var(--poor); } .chip.na { background: #f2f4f7; color: #667085; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #c7d2fe; border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #f2f4f7; color: #344054; }
+  .badge.running { background: #e0e7ff; color: #3730a3; } .badge.done { background: var(--good-bg); color: var(--good); }
+  .badge.error, .badge.cancelled { background: var(--poor-bg); color: var(--poor); }
+  .history td { text-align: left; }
+  .history td.actions { text-align: right; }
+  .history td.actions > * { margin-left: 6px; }
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(560px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(15,23,42,.5); }
+  dialog .inner { padding: 24px; }
+  dialog h2 { margin: 0 0 6px; }
+  dialog ol { padding-left: 20px; margin: 8px 0; color: #374151; }
+  dialog .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  a.link { color: var(--brand); }
+  button.linkbtn { background: none; border: 0; padding: 0; color: var(--brand); font-weight: 400; text-decoration: underline; cursor: pointer; }
+  button.linkbtn:hover { background: none; color: var(--brand-dark); }
+  dialog#viewer { width: min(1240px, 96vw); max-height: 94vh; background: #fff; }
+  #viewer .bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  #viewer .bar .title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #viewer .stage { position: relative; background: #f1f5f9; display: grid; place-items: center; padding: 16px; }
+  #viewer .stage img { max-width: 100%; max-height: calc(94vh - 120px); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.12); display: block; }
+  #viewer .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; padding: 0; justify-content: center; font-size: 20px; background: rgba(15,23,42,.75); }
+  #viewer .nav:hover { background: rgba(15,23,42,.9); }
+  #viewer .nav.prev { left: 24px; } #viewer .nav.next { right: 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="brandTitle">PageSpeed Bulk Tester</h1>
+    <div class="sub">Test many websites on Google PageSpeed Insights in one go</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="ghost" id="homeBtn">New test</button>
+  <button class="ghost" id="settingsBtn">Settings</button>
+</header>
+
+<main>
+  <div class="notice warn" id="keyWarning" hidden>
+    <span><b>Add your Google API key first.</b> Without it Google blocks requests almost immediately.</span>
+    <button id="keyWarningBtn">Add API key</button>
+  </div>
+  <div class="notice err" id="errorBox" hidden></div>
+
+  <!-- NEW TEST -->
+  <section id="newView">
+    <div class="card">
+      <h2><span class="step">1</span>Choose your sheet</h2>
+      <p class="hint">Upload the Excel/CSV file with the website URLs, or paste a Google Sheets link. The URL column is detected automatically.</p>
+      <div class="drop" id="drop">
+        <div style="font-size:28px">📄</div>
+        <div><b>Click to choose a file</b> or drag it here</div>
+        <div class="muted">.xlsx or .csv</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xlsm,.csv" hidden>
+      </div>
+      <div class="or">OR</div>
+      <div class="row">
+        <input type="text" id="sheetLink" class="grow" placeholder="https://docs.google.com/spreadsheets/d/...  (must be shared as 'Anyone with the link')">
+        <button id="loadLinkBtn">Load sheet</button>
+      </div>
+    </div>
+
+    <div class="card" id="confirmCard" hidden>
+      <h2><span class="step">2</span>Check the websites and start</h2>
+      <p class="hint" id="foundText"></p>
+      <textarea id="urlList" spellcheck="false"></textarea>
+      <div class="muted" style="margin-top:6px">One URL per line. You can add, remove or edit lines before starting.</div>
+      <label class="field">Devices</label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="devMobile" checked> 📱 Mobile</label>
+        <label class="check"><input type="checkbox" id="devDesktop" checked> 🖥️ Desktop</label>
+        <span class="muted" id="estimate"></span>
+      </div>
+      <div class="row" style="margin-top:20px">
+        <button id="startBtn">▶ Start testing</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Previous runs</h2>
+      <p class="hint">Every run is saved on this computer, so you can download it again later.</p>
+      <div id="historyEmpty" class="muted">No runs yet.</div>
+      <div class="tablewrap" id="historyWrap" hidden>
+        <table class="history"><thead><tr><th>Date</th><th>Sheet</th><th>Websites</th><th>Status</th><th></th></tr></thead>
+        <tbody id="historyBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUN -->
+  <section id="runView" hidden>
+    <div class="card">
+      <div class="row">
+        <div class="grow">
+          <h2 id="runTitle">Testing...</h2>
+          <div class="muted" id="runMeta"></div>
+        </div>
+        <span class="badge" id="runBadge"></span>
+      </div>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="row">
+        <div class="grow muted" id="progressText"></div>
+        <button class="danger" id="stopBtn">■ Stop</button>
+      </div>
+      <div class="notice ok" id="doneBox" hidden style="margin:16px 0 0">
+        <b class="grow">✓ Report ready</b>
+        <a class="btn" id="dlZip">⬇ Download everything (ZIP)</a>
+        <a class="btn ghost" id="dlExcel">Excel only</a>
+        <a class="btn ghost" id="openHtml" target="_blank">Open HTML report</a>
+        <button class="ghost" id="retryBtn" hidden>↻ Retry failed</button>
+      </div>
+      <div class="notice err" id="runError" hidden style="margin:16px 0 0"></div>
+      <div class="tablewrap">
+        <table>
+          <thead id="runHead"></thead>
+          <tbody id="runBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="settings">
+  <form class="inner" method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <label class="field" for="apiKey">Google PageSpeed API key</label>
+    <input type="password" id="apiKey" placeholder="Paste your API key" autocomplete="off">
+    <div class="muted" id="keyHint" style="margin-top:4px"></div>
+    <details style="margin-top:10px">
+      <summary class="link" style="cursor:pointer">How do I get a free API key? (2 minutes)</summary>
+      <ol>
+        <li>Open <a class="link" href="https://developers.google.com/speed/docs/insights/v5/get-started#APIKey" target="_blank" rel="noopener">developers.google.com/speed/docs/insights/v5/get-started</a></li>
+        <li>Click <b>Get a Key</b>, choose or create a project, and click <b>Next</b>.</li>
+        <li>Copy the key shown and paste it above.</li>
+      </ol>
+      <div class="muted">The free quota is about 25,000 tests per day.</div>
+    </details>
+    <label class="field" for="concurrency">Tests at the same time</label>
+    <input type="number" id="concurrency" min="1" max="10">
+    <div class="muted" style="margin-top:4px">4 is a safe default. Higher is faster but Google may slow you down.</div>
+    <label class="field" for="brandName">Brand name on report cards</label>
+    <input type="text" id="brandName">
+    <div class="actions">
+      <button type="button" class="ghost" id="settingsCancel">Cancel</button>
+      <button type="submit" id="settingsSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="viewer">
+  <div class="bar">
+    <span class="title" id="viewerTitle"></span>
+    <span class="muted" id="viewerCount"></span>
+    <a class="btn ghost" id="viewerDownload" download>⬇ Download</a>
+    <a class="btn ghost" id="viewerPsi" target="_blank" rel="noopener">Open on Google PSI</a>
+    <button class="ghost" id="viewerClose" title="Close (Esc)">✕</button>
+  </div>
+  <div class="stage">
+    <img id="viewerImg" alt="">
+    <button class="nav prev" id="viewerPrev" title="Previous (←)">‹</button>
+    <button class="nav next" id="viewerNext" title="Next (→)">›</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const CATS = [["performance", "Perf"], ["accessibility", "Access."], ["best-practices", "Best Pr."], ["seo", "SEO"]];
+let settings = {}, preview = null, pollTimer = null, currentRun = null;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  if (res.status === 401) { location.href = "/login"; throw new Error("Password required"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+  return data;
+}
+function showError(msg) { $("errorBox").textContent = msg; $("errorBox").hidden = !msg; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function rating(s) { return s == null ? "na" : s >= 90 ? "good" : s >= 50 ? "average" : "poor"; }
+function chip(s) { return `<span class="chip ${rating(s)}">${s == null ? "-" : s}</span>`; }
+function fmtDate(iso) { return iso ? new Date(iso).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : ""; }
+
+// ---------- settings ----------
+async function loadSettings() {
+  settings = await api("/api/settings");
+  $("keyWarning").hidden = settings.has_key;
+  $("brandTitle").textContent = `${settings.brand_name} · PageSpeed Bulk Tester`;
+}
+function openSettings() {
+  $("apiKey").value = "";
+  $("apiKey").disabled = settings.key_locked;
+  $("apiKey").placeholder = settings.key_locked ? "Set on the server" : "Paste your API key";
+  $("keyHint").textContent = settings.key_locked ? `The key is set on the server (${settings.key_hint}) and can't be changed here.`
+    : settings.has_key ? `A key is saved (${settings.key_hint}). Leave blank to keep it.` : "No key saved yet.";
+  $("concurrency").value = settings.concurrency;
+  $("brandName").value = settings.brand_name;
+  $("settings").showModal();
+}
+$("settingsBtn").onclick = openSettings;
+$("keyWarningBtn").onclick = openSettings;
+$("settingsCancel").onclick = () => $("settings").close();
+$("settingsForm").onsubmit = async e => {
+  e.preventDefault();
+  settings = await api("/api/settings", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({api_key: $("apiKey").value.trim(), concurrency: +$("concurrency").value, brand_name: $("brandName").value.trim() || "Devminds Studio"})});
+  $("settings").close();
+  loadSettings();
+};
+
+// ---------- step 1: sheet ----------
+const drop = $("drop");
+drop.onclick = () => $("fileInput").click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) loadSheet(e.dataTransfer.files[0]); };
+$("fileInput").onchange = e => { if (e.target.files[0]) loadSheet(e.target.files[0]); e.target.value = ""; };
+$("loadLinkBtn").onclick = () => loadSheet(null, $("sheetLink").value.trim());
+
+async function loadSheet(file, link) {
+  showError("");
+  const fd = new FormData();
+  if (file) fd.append("file", file); else fd.append("sheet_link", link || "");
+  $("loadLinkBtn").disabled = true;
+  try {
+    preview = await api("/api/preview", {method: "POST", body: fd});
+    $("urlList").value = preview.urls.join("\n");
+    $("confirmCard").hidden = false;
+    updateEstimate();
+    $("confirmCard").scrollIntoView({behavior: "smooth"});
+  } catch (e) { showError(e.message); }
+  finally { $("loadLinkBtn").disabled = false; }
+}
+
+function currentUrls() { return $("urlList").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+function devices() { return [$("devMobile").checked && "mobile", $("devDesktop").checked && "desktop"].filter(Boolean); }
+function updateEstimate() {
+  const n = currentUrls().length, tests = n * devices().length;
+  $("foundText").textContent = `${n} website${n === 1 ? "" : "s"} found in ${preview ? preview.source : "the sheet"}.`;
+  const mins = Math.max(1, Math.round(tests * 30 / (settings.concurrency || 4) / 60));
+  $("estimate").textContent = tests ? `${tests} tests · about ${mins} min` : "";
+  $("startBtn").disabled = !tests;
+}
+$("urlList").oninput = updateEstimate;
+$("devMobile").onchange = updateEstimate;
+$("devDesktop").onchange = updateEstimate;
+
+$("startBtn").onclick = async () => {
+  showError("");
+  if (!settings.has_key && !confirm("No API key saved. Google will likely block the requests. Continue anyway?")) return;
+  try {
+    const job = await api("/api/jobs", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({urls: currentUrls(), strategies: devices(), source: preview ? preview.source : ""})});
+    $("confirmCard").hidden = true;
+    location.hash = `run/${job.id}`;
+  } catch (e) { showError(e.message); }
+};
+
+// ---------- history ----------
+async function loadHistory() {
+  const runs = await api("/api/jobs");
+  $("historyEmpty").hidden = runs.length > 0;
+  $("historyWrap").hidden = runs.length === 0;
+  $("historyBody").innerHTML = runs.map(r => `
+    <tr>
+      <td>${fmtDate(r.created)}</td>
+      <td>${esc(r.source)}</td>
+      <td>${r.sites_count} · ${r.strategies.join(" + ")}</td>
+      <td><span class="badge ${r.status}">${r.status}</span>${r.failed ? ` <span class="muted">${r.failed} with errors</span>` : ""}</td>
+      <td class="actions">
+        <a class="btn ghost" href="#run/${r.id}">Open</a>
+        ${r.has_zip ? `<a class="btn ghost" href="/api/jobs/${r.id}/download">⬇ ZIP</a>` : ""}
+        <button class="danger" data-del="${r.id}">Delete</button>
+      </td>
+    </tr>`).join("");
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("Delete this run and its files?")) return;
+    await api(`/api/jobs/${b.dataset.del}`, {method: "DELETE"});
+    loadHistory();
+  });
+}
+
+// ---------- run view ----------
+function renderRun(job) {
+  currentRun = job;
+  const active = job.status === "running" || job.status === "queued";
+  $("runTitle").textContent = active ? "Testing websites..." : job.status === "done" ? "Testing complete" : "Run stopped";
+  $("runMeta").textContent = `${job.source} · ${job.sites_count} websites · ${job.strategies.join(" + ")} · started ${fmtDate(job.created)}`;
+  $("runBadge").textContent = job.status;
+  $("runBadge").className = `badge ${job.status}`;
+  const pct = job.total ? Math.round(job.completed / job.total * 100) : 0;
+  $("bar").style.width = pct + "%";
+  $("progressText").textContent = `${job.completed} of ${job.total} tests finished (${pct}%)` + (job.failed ? ` · ${job.failed} website(s) with errors` : "");
+  $("stopBtn").hidden = !active;
+  $("doneBox").hidden = active || !job.has_zip;
+  $("dlZip").href = `/api/jobs/${job.id}/download`;
+  $("dlExcel").href = `/api/jobs/${job.id}/excel`;
+  $("openHtml").href = `/runs/${job.id}/report.html`;
+  $("retryBtn").hidden = active || !job.failed;
+  $("runError").hidden = !job.message || job.status === "done";
+  $("runError").textContent = job.message;
+
+  $("runHead").innerHTML = `
+    <tr><th rowspan="2">#</th><th rowspan="2" style="text-align:left">Website</th>
+      ${job.strategies.map(s => `<th colspan="5" class="grp-${s}">${s === "mobile" ? "📱 Mobile" : "🖥️ Desktop"}</th>`).join("")}</tr>
+    <tr>${job.strategies.map(() => CATS.map(c => `<th>${c[1]}</th>`).join("") + "<th>Card</th>").join("")}</tr>`;
+  $("runBody").innerHTML = job.sites.map((site, i) => {
+    const cells = job.strategies.map(s => {
+      const st = site.state[s], sc = site.scores[s];
+      if (st === "done" && sc) {
+        return CATS.map(c => `<td>${chip(sc[c[0]])}</td>`).join("") +
+          `<td><button class="linkbtn" data-view="${i}|${s}">View</button></td>`;
+      }
+      const icon = st === "running" ? '<span class="spin"></span>' : st === "error" ? '<span class="chip poor">✕</span>' : '<span class="dot"></span>';
+      return `<td colspan="5">${icon}</td>`;
+    }).join("");
+    const errs = Object.entries(site.errors).map(([s, m]) => `<span class="err-text">${s}: ${esc(m)}</span>`).join("");
+    return `<tr><td>${i + 1}</td><td class="url"><a href="${esc(site.url)}" target="_blank" rel="noopener" title="${esc(site.url)}">${esc(site.url)}</a>${errs}</td>${cells}</tr>`;
+  }).join("");
+  return active;
+}
+
+async function pollRun(id) {
+  clearTimeout(pollTimer);
+  try {
+    const job = await api(`/api/jobs/${id}`);
+    if (location.hash !== `#run/${id}`) return;
+    if (renderRun(job)) pollTimer = setTimeout(() => pollRun(id), 2000);
+  } catch (e) { showError(e.message); }
+}
+$("stopBtn").onclick = async () => {
+  if (!confirm("Stop testing? Results collected so far will still be saved.")) return;
+  await api(`/api/jobs/${currentRun.id}/cancel`, {method: "POST"});
+};
+$("retryBtn").onclick = async () => {
+  await api(`/api/jobs/${currentRun.id}/retry`, {method: "POST"});
+  pollRun(currentRun.id);
+};
+
+// ---------- report card viewer (opens on the same page) ----------
+let viewerIndex = 0;
+function viewerCards() {
+  if (!currentRun) return [];
+  return currentRun.sites.flatMap((site, i) => currentRun.strategies
+    .filter(s => site.cards[s])
+    .map(s => ({key: `${i}|${s}`, n: i + 1, url: site.url, strategy: s, src: `/runs/${currentRun.id}/${site.cards[s]}`})));
+}
+function showCard(index) {
+  const cards = viewerCards();
+  if (!cards.length) return;
+  viewerIndex = (index + cards.length) % cards.length;
+  const c = cards[viewerIndex];
+  $("viewerImg").src = c.src;
+  $("viewerImg").alt = `${c.url} ${c.strategy} report card`;
+  $("viewerTitle").textContent = `${c.n}. ${c.url} · ${c.strategy === "mobile" ? "📱 Mobile" : "🖥️ Desktop"}`;
+  $("viewerCount").textContent = `${viewerIndex + 1} / ${cards.length}`;
+  $("viewerDownload").href = c.src;
+  $("viewerPsi").href = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(c.url)}&form_factor=${c.strategy}`;
+  $("viewerPrev").hidden = $("viewerNext").hidden = cards.length < 2;
+}
+$("runBody").addEventListener("click", e => {
+  const btn = e.target.closest("[data-view]");
+  if (!btn) return;
+  showCard(viewerCards().findIndex(c => c.key === btn.dataset.view));
+  $("viewer").showModal();
+});
+$("viewerPrev").onclick = () => showCard(viewerIndex - 1);
+$("viewerNext").onclick = () => showCard(viewerIndex + 1);
+$("viewerClose").onclick = () => $("viewer").close();
+$("viewer").addEventListener("click", e => { if (e.target === $("viewer")) $("viewer").close(); }); // click outside
+document.addEventListener("keydown", e => {
+  if (!$("viewer").open) return;
+  if (e.key === "ArrowLeft") showCard(viewerIndex - 1);
+  if (e.key === "ArrowRight") showCard(viewerIndex + 1);
+});
+
+// ---------- routing ----------
+function route() {
+  clearTimeout(pollTimer);
+  showError("");
+  const m = location.hash.match(/^#run\/(.+)$/);
+  $("newView").hidden = !!m;
+  $("runView").hidden = !m;
+  if (m) pollRun(m[1]); else loadHistory();
+}
+$("homeBtn").onclick = () => { location.hash = ""; };
+window.onhashchange = route;
+loadSettings().then(route);
+</script>
+</body>
+</html>
